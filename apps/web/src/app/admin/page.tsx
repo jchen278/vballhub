@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth0, AUTH0_ROLES_CLAIM } from "@/lib/auth0";
 import { prisma } from "@/lib/prisma";
@@ -57,12 +58,12 @@ async function AdminContent() {
             >
               Sign out and try again
             </a>
-            <a
+            <Link
               href="/"
               className="inline-flex h-11 items-center justify-center rounded-full border px-5 text-sm font-semibold text-foreground hover:bg-muted"
             >
               Go home
-            </a>
+            </Link>
           </div>
         </section>
       </main>

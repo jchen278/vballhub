@@ -6,8 +6,6 @@ datasource db {
   provider = "postgresql"
 }
 
-// --- Enums ---
-
 enum EventType {
   tournament
   league
@@ -53,16 +51,14 @@ enum SubmissionStatus {
   expired
 }
 
-// --- Core Tables ---
-
 model Venue {
   id           String       @id @default(cuid())
-  name         String       @unique // Canonical name, e.g., "Kitsilano Beach"
+  name         String       @unique
   address      String
-  neighborhood String?      // e.g., "Kitsilano", "UBC", "Richmond"
+  neighborhood String?
   latitude     Float
   longitude    Float
-  surface      Surface?     // Primary surface if venue-specific
+  surface      Surface?
   events       Event[]
   submissions  Submission[]
   createdAt    DateTime     @default(now())
@@ -80,19 +76,15 @@ model Event {
   registrationUrl      String?
   registrationOpensAt  DateTime?
   registrationDeadline DateTime?
-
-  // Schedule fields (handles one-off tournaments & recurring multi-week leagues)
   startDate            DateTime
   endDate              DateTime
-  startTime            String?            // e.g., "09:00" in America/Vancouver
-  endTime              String?            // Nullable per AGENTS.md rule
-  dayOfWeek            String?            // e.g., "Tuesday" for recurring leagues
-
-  posterUrl            String?            // Stored in S3/R2, never expiring IG links
+  startTime            String?
+  endTime              String?
+  dayOfWeek            String?
+  posterUrl            String?
   venueId              String
   venue                Venue              @relation(fields: [venueId], references: [id])
   divisions            EventDivision[]
-
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -104,23 +96,19 @@ model EventDivision {
   id           String     @id @default(cuid())
   eventId      String
   event        Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-
-  displayLabel String     // Exact organizer text: "Open Hybrid R4s/R2s", "AA+", "Upper Int"
-  skillScore   Int        // 0-100 normalized score (adjustable in admin queue)
-  teamSize     TeamSize   // 6s, 4s, 2s, other
-  format       Format     // coed, mens, womens, reverse_coed, other
-  price        Float?     // Nullable so AI never hallucinates missing prices
-  priceUnit    PriceUnit? // per_team vs per_player
-
+  displayLabel String
+  skillScore   Int
+  teamSize     TeamSize
+  format       Format
+  price        Float?
+  priceUnit    PriceUnit?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 }
 
 model Submission {
   id                 String           @id @default(cuid())
-  status             SubmissionStatus @default(pending) // Always starts pending
-
-  // Raw or AI-extracted payload awaiting admin review
+  status             SubmissionStatus @default(pending)
   title              String
   organizerName      String?
   contactEmail       String?
@@ -129,14 +117,11 @@ model Submission {
   startDate          DateTime?
   endDate            DateTime?
   registrationUrl    String?
-  rawPayloadJson     Json?            // Full Gemini/form JSON before normalization
+  rawPayloadJson     Json?
   posterUrl          String?
-
-  // Venue matching (either matched to canonical ID or flagged with raw text)
   venueId            String?
   venue              Venue?           @relation(fields: [venueId], references: [id])
-  unverifiedVenueRaw String?          // Admin geocodes/maps this before approving
-
+  unverifiedVenueRaw String?
   adminNotes         String?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt

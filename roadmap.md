@@ -20,11 +20,10 @@
   * `registration_status`: upcoming, open, waitlist, sold\_out  
   * `submission_status`: pending, published, expired  
 - [x] **Seed Vancouver Venues:** Write a seed script populating the 15–20 major Metro Vancouver gyms and beach courts (Kits Beach, Spanish Banks, UBC, Richmond Oval, Bonsor, etc.) with verified coordinates.  
-- [x] **Wire Up Auth0 RBAC:** Port your Auth0 login/logout routes and RB
+- [x] **Wire Up Auth0 RBAC:** Port your Auth0 login/logout routes and RBAC middleware to lock down `/admin` routes.
 
-**Phase 3: Core Admin & Public MVP Features**
+# **Phase 3: Core Admin & Public MVP Features**
 
-- [x] AC middleware from SpreadTheLoaf to lock down `/admin` routes.  
 - [ ] **Build Admin Review Queue (/admin):** Create a manual "Create Event" form and a review dashboard where you can approve, edit, or reject pending submissions and toggle registration statuses.  
 - [ ] **Build Public Discovery UI (/):**  
   * Implement shared filter state (Event Type, Surface, Format, Skill Level, Registration Status, Date).  

@@ -26,7 +26,7 @@ export const auth0 = new Auth0Client({
         return { ...session, user: { ...user, [AUTH0_ROLES_CLAIM]: roles } };
       }
     } catch {
-      // The SDK has already validated the ID token; keep the standard claims if it cannot be decoded.
+      return { ...session, user };
     }
 
     return { ...session, user };
