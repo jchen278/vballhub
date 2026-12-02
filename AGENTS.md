@@ -45,6 +45,7 @@
      - *Surface:* `Indoor` (blue), `Beach` (amber/sand), `Grass` (green)
      - *Registration Status:* `Open` (emerald), `Opening Soon` (sky), `Waitlist` (yellow), `Sold Out` (muted gray)
    - **Component Library:** Tailwind CSS + **shadcn/ui** and **Lucide icons** for consistent buttons, modals, filter chips, and admin review drawers without custom CSS overhead.
+9. **No Commenting:** Commenting is not allowed. The code should be self-documenting and easy to understand. Commenting also has the adverse affect of making AI review agents skip reading the actual code and just reads the comments leading to overall lower code quality.
 
 ## Repository Structure
 ```text
