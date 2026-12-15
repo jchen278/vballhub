@@ -88,11 +88,11 @@ const VANCOUVER_VENUES: {
     surface: "indoor",
   },
   {
-    name: "Harry Jerome Community Recreation Centre",
-    address: "123 23rd St E, North Vancouver, BC",
-    neighborhood: "North Vancouver",
-    latitude: 49.3301,
-    longitude: -123.0706,
+    name: "Harry Jerome Sports Centre",
+    address: "7564 Barnet Hwy, Burnaby, BC V5A 1E7",
+    neighborhood: "Burnaby",
+    latitude: 49.2869,
+    longitude: -122.9427,
     surface: "indoor",
   },
   {

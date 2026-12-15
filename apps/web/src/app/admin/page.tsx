@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth0, AUTH0_ROLES_CLAIM } from "@/lib/auth0";
 import { prisma } from "@/lib/prisma";
+import { AdminDashboard } from "@/components/admin/admin-dashboard";
 
 async function AdminContent() {
   const session = await auth0.getSession();
@@ -70,15 +71,56 @@ async function AdminContent() {
     );
   }
 
-  const pendingSubmissions = await prisma.submission.findMany({
-    where: { status: "pending" },
-    include: { venue: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const [pendingSubmissions, publishedEvents, venues] = await Promise.all([
+    prisma.submission.findMany({
+      where: { status: "pending" },
+      include: { venue: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.event.findMany({
+      include: {
+        venue: true,
+        _count: { select: { divisions: true } },
+      },
+      orderBy: { startDate: "asc" },
+    }),
+    prisma.venue.findMany({
+      select: { id: true, name: true, neighborhood: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  const submissionItems = pendingSubmissions.map((item) => ({
+    id: item.id,
+    title: item.title,
+    organizerName: item.organizerName,
+    contactEmail: item.contactEmail,
+    eventType: item.eventType,
+    surface: item.surface,
+    startDate: item.startDate ? item.startDate.toISOString().slice(0, 10) : null,
+    endDate: item.endDate ? item.endDate.toISOString().slice(0, 10) : null,
+    registrationUrl: item.registrationUrl,
+    posterUrl: item.posterUrl,
+    venueId: item.venueId,
+    venueName: item.venue?.name ?? null,
+    unverifiedVenueRaw: item.unverifiedVenueRaw,
+    createdAt: item.createdAt.toISOString().slice(0, 10),
+  }));
+
+  const eventItems = publishedEvents.map((event) => ({
+    id: event.id,
+    title: event.title,
+    eventType: event.eventType,
+    surface: event.surface,
+    registrationStatus: event.registrationStatus,
+    startDate: event.startDate.toISOString().slice(0, 10),
+    venueName: event.venue.name,
+    divisionCount: event._count.divisions,
+  }));
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <div className="flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">vballHub Admin Queue</h1>
           <p className="text-sm text-muted-foreground">
@@ -93,20 +135,11 @@ async function AdminContent() {
         </a>
       </div>
 
-      <section className="mt-8 space-y-4">
-        <h2 className="text-lg font-semibold">
-          Pending Submissions ({pendingSubmissions.length})
-        </h2>
-        {pendingSubmissions.length === 0 ? (
-          <p className="rounded-xl border p-6 text-sm text-muted-foreground">
-            No pending event submissions right now.
-          </p>
-        ) : (
-          <pre className="overflow-x-auto rounded-xl bg-muted p-4 text-xs">
-            {JSON.stringify(pendingSubmissions, null, 2)}
-          </pre>
-        )}
-      </section>
+      <AdminDashboard
+        pendingSubmissions={submissionItems}
+        publishedEvents={eventItems}
+        venues={venues}
+      />
     </main>
   );
 }
