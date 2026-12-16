@@ -1,5 +1,42 @@
 import { z } from "zod";
 
+export function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function isValidIsoDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return false;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+const safeUrlSchema = z
+  .string()
+  .trim()
+  .max(2048, "URL must be at most 2048 characters")
+  .url("Must be a valid URL")
+  .refine(isSafeHttpUrl, "URL must use http:// or https://");
+
+const isoDateSchema = z
+  .string()
+  .trim()
+  .refine(isValidIsoDate, "Must be a valid YYYY-MM-DD date");
+
 export const eventTypeSchema = z.enum(["tournament", "league", "drop_in"]);
 export const surfaceSchema = z.enum(["indoor", "beach", "grass"]);
 export const teamSizeSchema = z.enum(["sixes", "fours", "twos", "other"]);
@@ -52,51 +89,70 @@ export function getSkillScoreForLabel(label: string): number {
 }
 
 export const divisionInputSchema = z.object({
-  displayLabel: z.string().trim().min(1, "Division label is required"),
+  displayLabel: z
+    .string()
+    .trim()
+    .min(1, "Division label is required")
+    .max(80, "Division label must be at most 80 characters"),
   teamSize: teamSizeSchema,
   format: formatSchema,
-  price: z.coerce.number().nonnegative().nullable(),
+  price: z.coerce.number().nonnegative().max(100000).nullable(),
   priceUnit: priceUnitSchema.nullable(),
 });
 
-export const eventInputSchema = z.object({
-  title: z.string().trim().nullable(),
-  description: z.string().trim().nullable(),
-  organizerName: z.string().trim().nullable(),
-  eventType: eventTypeSchema,
-  surface: surfaceSchema,
-  registrationStatus: registrationStatusSchema,
-  registrationUrl: z.string().trim().url("Must be a valid URL").nullable(),
-  registrationOpensAt: z.string().nullable(),
-  registrationDeadline: z.string().nullable(),
-  startDate: z.string().min(1, "Start date is required"),
-  endDate: z.string().min(1, "End date is required"),
-  startTime: z.string().trim().nullable(),
-  endTime: z.string().trim().nullable(),
-  dayOfWeek: z.string().trim().nullable(),
-  posterUrl: z.string().trim().url("Must be a valid URL").nullable(),
-  venueId: z.string().min(1, "Venue is required"),
-  divisions: z
-    .array(divisionInputSchema)
-    .min(1, "At least one division is required"),
-});
+export const eventInputSchema = z
+  .object({
+    title: z.string().trim().max(160).nullable(),
+    description: z.string().trim().max(5000).nullable(),
+    organizerName: z.string().trim().max(120).nullable(),
+    eventType: eventTypeSchema,
+    surface: surfaceSchema,
+    registrationStatus: registrationStatusSchema,
+    registrationUrl: safeUrlSchema.nullable(),
+    registrationOpensAt: isoDateSchema.nullable(),
+    registrationDeadline: isoDateSchema.nullable(),
+    startDate: isoDateSchema,
+    endDate: isoDateSchema,
+    startTime: z.string().trim().max(20).nullable(),
+    endTime: z.string().trim().max(20).nullable(),
+    dayOfWeek: z.string().trim().max(60).nullable(),
+    posterUrl: safeUrlSchema.nullable(),
+    venueId: z.string().trim().min(1, "Venue is required").max(100),
+    divisions: z
+      .array(divisionInputSchema)
+      .min(1, "At least one division is required")
+      .max(30, "Maximum 30 divisions per event"),
+  })
+  .refine((data) => data.endDate >= data.startDate, {
+    message: "End date must be on or after start date",
+    path: ["endDate"],
+  });
 
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type DivisionInput = z.infer<typeof divisionInputSchema>;
 
 export const submissionInputSchema = z
   .object({
-    title: z.string().trim().min(1, "Event title is required"),
-    organizerName: z.string().trim().nullable(),
-    contactEmail: z.string().trim().email("Must be a valid email").nullable(),
+    title: z
+      .string()
+      .trim()
+      .min(1, "Event title is required")
+      .max(160, "Event title must be at most 160 characters"),
+    organizerName: z.string().trim().max(120).nullable(),
+    contactEmail: z
+      .string()
+      .trim()
+      .max(254)
+      .email("Must be a valid email")
+      .nullable(),
     eventType: eventTypeSchema,
     surface: surfaceSchema,
-    startDate: z.string().min(1, "Start date is required"),
-    endDate: z.string().nullable(),
-    registrationUrl: z.string().trim().url("Must be a valid URL").nullable(),
-    posterUrl: z.string().trim().url("Must be a valid URL").nullable(),
-    venueId: z.string().nullable(),
-    unverifiedVenueRaw: z.string().trim().nullable(),
+    startDate: isoDateSchema,
+    endDate: isoDateSchema.nullable(),
+    registrationUrl: safeUrlSchema.nullable(),
+    posterUrl: safeUrlSchema.nullable(),
+    venueId: z.string().trim().min(1).max(100).nullable(),
+    unverifiedVenueRaw: z.string().trim().max(200).nullable(),
   })
   .refine(
     (data) => Boolean(data.venueId) || Boolean(data.unverifiedVenueRaw),
@@ -104,6 +160,10 @@ export const submissionInputSchema = z
       message: "Please select a venue or enter a custom venue name",
       path: ["venueId"],
     }
-  );
+  )
+  .refine((data) => !data.endDate || data.endDate >= data.startDate, {
+    message: "End date must be on or after start date",
+    path: ["endDate"],
+  });
 
 export type SubmissionInput = z.infer<typeof submissionInputSchema>;

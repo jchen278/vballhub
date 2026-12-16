@@ -144,13 +144,14 @@ export function AdminDashboard({
             </Button>
           </div>
           <EventForm
+            key={reviewingSubmission.id}
             venues={venues}
             initialData={{
               title: reviewingSubmission.title,
               organizerName: reviewingSubmission.organizerName,
               eventType: reviewingSubmission.eventType ?? "tournament",
               surface: reviewingSubmission.surface ?? "indoor",
-              venueId: reviewingSubmission.venueId ?? venues[0]?.id ?? "",
+              venueId: reviewingSubmission.venueId ?? "",
               startDate: reviewingSubmission.startDate ?? "",
               endDate:
                 reviewingSubmission.endDate ??
@@ -233,6 +234,7 @@ export function AdminDashboard({
             </Button>
           </div>
           <EventForm
+            key={editingEvent.id}
             venues={venues}
             initialData={{
               title: editingEvent.title,

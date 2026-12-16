@@ -211,6 +211,9 @@ export function EventForm({
             onChange={(e) => setVenueId(e.target.value)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
+            <option value="" disabled>
+              Select a canonical venue...
+            </option>
             {venues.map((venue) => (
               <option key={venue.id} value={venue.id}>
                 {venue.name}

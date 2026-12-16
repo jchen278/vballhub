@@ -3,7 +3,20 @@ import { prisma } from "@/lib/prisma";
 import { DiscoveryClient } from "@/components/discovery/discovery-client";
 
 async function DiscoveryContent() {
+  const vancouverTodayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Vancouver",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const vancouverTodayStart = new Date(`${vancouverTodayStr}T00:00:00.000Z`);
+
   const events = await prisma.event.findMany({
+    where: {
+      endDate: {
+        gte: vancouverTodayStart,
+      },
+    },
     include: {
       venue: true,
       divisions: true,

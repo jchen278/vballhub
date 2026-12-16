@@ -20,6 +20,8 @@ export async function GET(
     id: event.id,
     title: event.title,
     description: event.description,
+    eventType: event.eventType,
+    dayOfWeek: event.dayOfWeek,
     startDate: event.startDate,
     endDate: event.endDate,
     startTime: event.startTime,

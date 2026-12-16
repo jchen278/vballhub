@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Calendar,
@@ -11,8 +12,20 @@ import {
   Plus,
 } from "lucide-react";
 import { CalendarView } from "@/components/discovery/calendar-view";
-import { VenueMap } from "@/components/discovery/venue-map";
 import type { PublicEvent } from "@/components/discovery/types";
+import { isSafeHttpUrl } from "@/lib/schemas";
+
+const VenueMap = dynamic(
+  () => import("@/components/discovery/venue-map").then((mod) => mod.VenueMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[460px] items-center justify-center rounded-2xl border bg-card text-sm text-muted-foreground shadow-sm">
+        Loading map...
+      </div>
+    ),
+  }
+);
 
 type ViewMode = "list" | "calendar" | "map";
 
@@ -82,10 +95,10 @@ export function DiscoveryClient({ events }: { events: PublicEvent[] }) {
       if (skillTier !== "all") {
         const matchesTier = event.divisions.some((division) => {
           if (skillTier === "competitive") {
-            return division.skillScore >= 75;
+            return division.skillScore >= 67;
           }
           if (skillTier === "intermediate") {
-            return division.skillScore >= 40 && division.skillScore < 75;
+            return division.skillScore >= 40 && division.skillScore < 67;
           }
           return division.skillScore < 40;
         });
@@ -314,7 +327,8 @@ export function DiscoveryClient({ events }: { events: PublicEvent[] }) {
                   </div>
 
                   <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
-                    {event.registrationUrl && (
+                    {event.registrationUrl &&
+                      isSafeHttpUrl(event.registrationUrl) && (
                       <a
                         href={event.registrationUrl}
                         target="_blank"

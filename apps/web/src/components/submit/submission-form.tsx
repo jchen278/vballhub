@@ -42,12 +42,34 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
     );
   }, [venues, venueSearch]);
 
+  function handleVenueSearchChange(nextSearch: string) {
+    setVenueSearch(nextSearch);
+    const query = nextSearch.trim().toLowerCase();
+    const matches = query
+      ? venues.filter(
+          (venue) =>
+            venue.name.toLowerCase().includes(query) ||
+            (venue.neighborhood?.toLowerCase().includes(query) ?? false)
+        )
+      : venues;
+    if (
+      venueSelection !== "other" &&
+      !matches.some((venue) => venue.id === venueSelection)
+    ) {
+      setVenueSelection(matches[0]?.id ?? "");
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const isOther = venueSelection === "other";
+    if (!isOther && !venueSelection) {
+      setError("Please select a venue or choose Other");
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const isOther = venueSelection === "other";
       await submitEventAction({
         title,
         organizerName: organizerName.trim() || null,
@@ -90,6 +112,8 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
               setEndDate("");
               setRegistrationUrl("");
               setPosterUrl("");
+              setVenueSearch("");
+              setVenueSelection(venues[0]?.id ?? "other");
               setUnverifiedVenueRaw("");
               setSubmitted(false);
             }}
@@ -186,15 +210,21 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
           <input
             type="search"
             value={venueSearch}
-            onChange={(e) => setVenueSearch(e.target.value)}
+            onChange={(e) => handleVenueSearchChange(e.target.value)}
             placeholder="Search Vancouver venues..."
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           />
           <select
+            required
             value={venueSelection}
             onChange={(e) => setVenueSelection(e.target.value)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
+            {filteredVenues.length === 0 && (
+              <option value="" disabled>
+                No matching venues — select Other
+              </option>
+            )}
             {filteredVenues.map((venue) => (
               <option key={venue.id} value={venue.id}>
                 {venue.name}
