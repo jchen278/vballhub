@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Plus, X } from "lucide-react";
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   approveSubmissionAction,
   createEventAction,
+  deleteEventAction,
   rejectSubmissionAction,
+  updateEventAction,
   updateRegistrationStatusAction,
 } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { EventForm, type VenueOption } from "@/components/admin/event-form";
-import type { EventInput } from "@/lib/schemas";
+import type { DivisionInput, EventInput } from "@/lib/schemas";
 
 export interface PendingSubmissionItem {
   id: string;
@@ -32,12 +34,23 @@ export interface PendingSubmissionItem {
 export interface PublishedEventItem {
   id: string;
   title: string;
+  description: string | null;
+  organizerName: string | null;
   eventType: EventInput["eventType"];
   surface: EventInput["surface"];
   registrationStatus: EventInput["registrationStatus"];
+  registrationUrl: string | null;
+  registrationOpensAt: string | null;
+  registrationDeadline: string | null;
   startDate: string;
+  endDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  dayOfWeek: string | null;
+  posterUrl: string | null;
+  venueId: string;
   venueName: string;
-  divisionCount: number;
+  divisions: DivisionInput[];
 }
 
 interface AdminDashboardProps {
@@ -61,6 +74,9 @@ export function AdminDashboard({
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [reviewingSubmission, setReviewingSubmission] =
     useState<PendingSubmissionItem | null>(null);
+  const [editingEvent, setEditingEvent] = useState<PublishedEventItem | null>(
+    null
+  );
   const [isPending, startTransition] = useTransition();
 
   function handleReject(submissionId: string) {
@@ -72,6 +88,12 @@ export function AdminDashboard({
   function handleStatusChange(eventId: string, nextStatus: string) {
     startTransition(async () => {
       await updateRegistrationStatusAction(eventId, nextStatus);
+    });
+  }
+
+  function handleDeleteEvent(eventId: string) {
+    startTransition(async () => {
+      await deleteEventAction(eventId);
     });
   }
 
@@ -196,6 +218,51 @@ export function AdminDashboard({
         )}
       </section>
 
+      {editingEvent && (
+        <section className="rounded-2xl border border-sky-300 bg-card p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">
+              Edit Event: {editingEvent.title}
+            </h2>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setEditingEvent(null)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          <EventForm
+            venues={venues}
+            initialData={{
+              title: editingEvent.title,
+              description: editingEvent.description,
+              organizerName: editingEvent.organizerName,
+              eventType: editingEvent.eventType,
+              surface: editingEvent.surface,
+              venueId: editingEvent.venueId,
+              startDate: editingEvent.startDate,
+              endDate: editingEvent.endDate,
+              startTime: editingEvent.startTime,
+              endTime: editingEvent.endTime,
+              dayOfWeek: editingEvent.dayOfWeek,
+              registrationStatus: editingEvent.registrationStatus,
+              registrationUrl: editingEvent.registrationUrl,
+              registrationOpensAt: editingEvent.registrationOpensAt,
+              registrationDeadline: editingEvent.registrationDeadline,
+              posterUrl: editingEvent.posterUrl,
+              divisions: editingEvent.divisions,
+            }}
+            submitLabel="Save Changes"
+            onSubmit={async (data) => {
+              await updateEventAction(editingEvent.id, data);
+              setEditingEvent(null);
+            }}
+            onCancel={() => setEditingEvent(null)}
+          />
+        </section>
+      )}
+
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">
           Published Events ({publishedEvents.length})
@@ -222,22 +289,42 @@ export function AdminDashboard({
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {event.venueName} &middot; {event.startDate} &middot;{" "}
-                    {event.divisionCount} division
-                    {event.divisionCount === 1 ? "" : "s"}
+                    {event.divisions.length} division
+                    {event.divisions.length === 1 ? "" : "s"}
                   </p>
                 </div>
-                <select
-                  aria-label={`Registration status for ${event.title}`}
-                  disabled={isPending}
-                  value={event.registrationStatus}
-                  onChange={(e) => handleStatusChange(event.id, e.target.value)}
-                  className="rounded-md border bg-background px-3 py-1.5 text-sm"
-                >
-                  <option value="upcoming">Opening Soon</option>
-                  <option value="open">Open</option>
-                  <option value="waitlist">Waitlist</option>
-                  <option value="sold_out">Sold Out</option>
-                </select>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label={`Registration status for ${event.title}`}
+                    disabled={isPending}
+                    value={event.registrationStatus}
+                    onChange={(e) => handleStatusChange(event.id, e.target.value)}
+                    className="rounded-md border bg-background px-3 py-1.5 text-sm"
+                  >
+                    <option value="upcoming">Opening Soon</option>
+                    <option value="open">Open</option>
+                    <option value="waitlist">Waitlist</option>
+                    <option value="sold_out">Sold Out</option>
+                  </select>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={isPending}
+                    onClick={() => setEditingEvent(event)}
+                  >
+                    <Pencil className="mr-1 h-4 w-4" />
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={isPending}
+                    onClick={() => handleDeleteEvent(event.id)}
+                  >
+                    <Trash2 className="mr-1 h-4 w-4 text-destructive" />
+                    Delete
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

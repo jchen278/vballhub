@@ -80,7 +80,7 @@ async function AdminContent() {
     prisma.event.findMany({
       include: {
         venue: true,
-        _count: { select: { divisions: true } },
+        divisions: true,
       },
       orderBy: { startDate: "asc" },
     }),
@@ -110,12 +110,33 @@ async function AdminContent() {
   const eventItems = publishedEvents.map((event) => ({
     id: event.id,
     title: event.title,
+    description: event.description,
+    organizerName: event.organizerName,
     eventType: event.eventType,
     surface: event.surface,
     registrationStatus: event.registrationStatus,
+    registrationUrl: event.registrationUrl,
+    registrationOpensAt: event.registrationOpensAt
+      ? event.registrationOpensAt.toISOString().slice(0, 10)
+      : null,
+    registrationDeadline: event.registrationDeadline
+      ? event.registrationDeadline.toISOString().slice(0, 10)
+      : null,
     startDate: event.startDate.toISOString().slice(0, 10),
+    endDate: event.endDate.toISOString().slice(0, 10),
+    startTime: event.startTime,
+    endTime: event.endTime,
+    dayOfWeek: event.dayOfWeek,
+    posterUrl: event.posterUrl,
+    venueId: event.venueId,
     venueName: event.venue.name,
-    divisionCount: event._count.divisions,
+    divisions: event.divisions.map((division) => ({
+      displayLabel: division.displayLabel,
+      teamSize: division.teamSize,
+      format: division.format,
+      price: division.price,
+      priceUnit: division.priceUnit,
+    })),
   }));
 
   return (

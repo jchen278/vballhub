@@ -127,3 +127,30 @@ export async function updateRegistrationStatusAction(
   revalidatePath("/admin");
   revalidatePath("/");
 }
+
+export async function updateEventAction(eventId: string, input: EventInput) {
+  await requireAdmin();
+  const parsed = eventInputSchema.parse(input);
+  const { divisions, ...eventFields } = buildEventData(parsed);
+  await prisma.event.update({
+    where: { id: eventId },
+    data: {
+      ...eventFields,
+      divisions: {
+        deleteMany: {},
+        create: divisions.create,
+      },
+    },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/");
+}
+
+export async function deleteEventAction(eventId: string) {
+  await requireAdmin();
+  await prisma.event.delete({
+    where: { id: eventId },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/");
+}
