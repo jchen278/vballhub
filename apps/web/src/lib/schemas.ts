@@ -83,3 +83,27 @@ export const eventInputSchema = z.object({
 
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type DivisionInput = z.infer<typeof divisionInputSchema>;
+
+export const submissionInputSchema = z
+  .object({
+    title: z.string().trim().min(1, "Event title is required"),
+    organizerName: z.string().trim().nullable(),
+    contactEmail: z.string().trim().email("Must be a valid email").nullable(),
+    eventType: eventTypeSchema,
+    surface: surfaceSchema,
+    startDate: z.string().min(1, "Start date is required"),
+    endDate: z.string().nullable(),
+    registrationUrl: z.string().trim().url("Must be a valid URL").nullable(),
+    posterUrl: z.string().trim().url("Must be a valid URL").nullable(),
+    venueId: z.string().nullable(),
+    unverifiedVenueRaw: z.string().trim().nullable(),
+  })
+  .refine(
+    (data) => Boolean(data.venueId) || Boolean(data.unverifiedVenueRaw),
+    {
+      message: "Please select a venue or enter a custom venue name",
+      path: ["venueId"],
+    }
+  );
+
+export type SubmissionInput = z.infer<typeof submissionInputSchema>;
