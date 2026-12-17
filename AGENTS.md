@@ -81,6 +81,7 @@ vballhub/
 ```
 
 ## Guardrails
+- Use the Context7 MCP tools to fetch current, version-specific library and framework docs before writing code that depends on their APIs.
 - Never read, log, or commit `.env*` files or API secrets.
 - Never run destructive database resets (`prisma migrate reset`, `DROP`, `TRUNCATE`) against non-local environments.
 - Always validate external inputs at API boundaries using Zod (TypeScript) and Pydantic (Python).
