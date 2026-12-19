@@ -13,20 +13,27 @@ logger = logging.getLogger(__name__)
 
 PROMPT = """You extract recreational volleyball event details from uploaded poster images and optional organizer caption text.
 This directory covers Vancouver, BC and uses the America/Vancouver timezone.
+Return JSON with an "events" list. A single poster often advertises several events.
 
-Rules:
-- Read all uploaded images and the caption together. Use only details that are visible or clearly stated.
+Rules for events:
+- Read every uploaded image and the caption completely. Extract EVERY event shown on the poster.
+- A poster may list several drop-in sessions at different venues, dates, or times. Return one event per venue, date, and time combination. Never merge sessions from different venues or dates into one event.
+- A poster may list several tournaments or leagues. Return each one as a separate event.
+- If the same event has several divisions or tiers, return it as one event with one entry in "divisions" for each tier.
 - Leave a field null when the detail is not present. Never guess dates, prices, times, venues, or URLs.
-- Keep every division display_label exactly as written on the poster.
-- Return divisions in the order shown on the poster, from strongest tier to weakest tier.
-- Set each division skill_score from 0 to 100 from its tier and its position in the poster division list.
-  Open and AAA are near 90 to 100. AA is near 82. A is near 72. B is near 55. Intermediate is near 45. Recreational is near 25.
 - event_type is tournament, league, or drop_in. surface is indoor, beach, or grass.
 - Dates use ISO YYYY-MM-DD. Times use 24-hour HH:MM.
-- For multi-week leagues set start_date, end_date, and day_of_week such as "Tuesdays".
+- For multi-week leagues set start_date, end_date, and day_of_week such as "Tuesdays". Do not create one event per week.
 - venue_name is the venue text from the poster. Never invent a venue.
+- end_time, registration_opens_at, and registration_deadline stay null when the poster does not state them.
+
+Rules for divisions:
+- List EVERY division, tier, or category shown for the event. Never stop after the first one and never merge tiers.
+- If the poster states a count of tiers (for example "3 tiers"), the divisions list must contain that many entries when the names are legible.
+- Keep every display_label exactly as written on the poster, including custom or non-standard names.
+- Set each skill_score from 0 to 100 from its tier and its position in the poster division list.
+  Open and AAA are near 90 to 100. AA is near 82. A is near 72. B is near 55. Intermediate is near 45. Recreational is near 25.
 - price is per division and may be null. price_unit is per_team or per_player when stated.
-- end_time, price, registration_opens_at, and registration_deadline stay null when the poster does not state them.
 """
 
 
@@ -64,6 +71,7 @@ def extract_poster(
         response_mime_type="application/json",
         response_schema=PosterExtraction,
         temperature=0.1,
+        max_output_tokens=8192,
     )
 
     try:

@@ -65,7 +65,7 @@ class PosterDivision(BaseModel):
         return value if value >= 0 else None
 
 
-class PosterExtraction(BaseModel):
+class PosterEvent(BaseModel):
     title: str | None = None
     description: str | None = None
     organizer_name: str | None = None
@@ -116,3 +116,7 @@ class PosterExtraction(BaseModel):
             return None
         trimmed = value.strip()
         return trimmed or None
+
+
+class PosterExtraction(BaseModel):
+    events: list[PosterEvent] = Field(default_factory=list)

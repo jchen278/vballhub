@@ -6,34 +6,38 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.extractor import ExtractionError, MissingApiKeyError, build_contents, extract_poster
-from app.schemas import PosterDivision, PosterExtraction
+from app.schemas import PosterDivision, PosterEvent, PosterExtraction
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\nfake"
 
 
 def make_extraction() -> PosterExtraction:
     return PosterExtraction(
-        title="Summer Coed Classic",
-        organizer_name="Vancouver Volleyball Club",
-        event_type="tournament",
-        surface="beach",
-        start_date="2026-07-18",
-        end_date="2026-07-18",
-        start_time="09:00",
-        end_time=None,
-        venue_name="Kitsilano Beach",
-        registration_deadline="2026-07-10",
-        divisions=[
-            PosterDivision(
-                display_label="Co-Ed AA",
-                skill_score=82,
-                team_size="sixes",
-                format="coed",
-                price=240,
-                price_unit="per_team",
-            ),
-            PosterDivision(display_label="Co-Ed B", skill_score=55),
-        ],
+        events=[
+            PosterEvent(
+                title="Summer Coed Classic",
+                organizer_name="Vancouver Volleyball Club",
+                event_type="tournament",
+                surface="beach",
+                start_date="2026-07-18",
+                end_date="2026-07-18",
+                start_time="09:00",
+                end_time=None,
+                venue_name="Kitsilano Beach",
+                registration_deadline="2026-07-10",
+                divisions=[
+                    PosterDivision(
+                        display_label="Co-Ed AA",
+                        skill_score=82,
+                        team_size="sixes",
+                        format="coed",
+                        price=240,
+                        price_unit="per_team",
+                    ),
+                    PosterDivision(display_label="Co-Ed B", skill_score=55),
+                ],
+            )
+        ]
     )
 
 
@@ -47,9 +51,10 @@ def test_extract_poster_uses_injected_client(monkeypatch):
 
     result = extract_poster([(PNG_BYTES, "image/png")], "Saturday only", client=client)
 
-    assert result.title == "Summer Coed Classic"
-    assert result.end_time is None
-    assert result.divisions[0].price == 240
+    event = result.events[0]
+    assert event.title == "Summer Coed Classic"
+    assert event.end_time is None
+    assert event.divisions[0].price == 240
     call = client.models.generate_content.call_args.kwargs
     assert call["contents"][0].inline_data.mime_type == "image/png"
     assert call["config"].response_schema is PosterExtraction
@@ -58,13 +63,48 @@ def test_extract_poster_uses_injected_client(monkeypatch):
 
 def test_extract_poster_parses_json_text_fallback():
     client = MagicMock()
-    raw = '{"title":"Drop-In Night","end_time":null,"divisions":[{"display_label":"Open","skill_score":120}]}'
+    raw = (
+        '{"events":[{"title":"Drop-In Night","end_time":null,'
+        '"divisions":[{"display_label":"Open","skill_score":120}]}]}'
+    )
     client.models.generate_content.return_value = SimpleNamespace(parsed=None, text=raw)
 
     result = extract_poster([(PNG_BYTES, "image/jpeg")], client=client)
 
-    assert result.title == "Drop-In Night"
-    assert result.divisions[0].skill_score == 100
+    assert result.events[0].title == "Drop-In Night"
+    assert result.events[0].divisions[0].skill_score == 100
+
+
+def test_extraction_supports_multiple_events_and_venues():
+    parsed = PosterExtraction.model_validate(
+        {
+            "events": [
+                {
+                    "title": "Monday Drop-In",
+                    "event_type": "drop_in",
+                    "surface": "indoor",
+                    "start_date": "2026-09-07",
+                    "start_time": "18:00",
+                    "end_time": "20:00",
+                    "venue_name": "UBC SRC",
+                    "divisions": [{"display_label": "All levels", "skill_score": 50}],
+                },
+                {
+                    "title": "Wednesday Drop-In",
+                    "event_type": "drop_in",
+                    "surface": "indoor",
+                    "start_date": "2026-09-09",
+                    "start_time": "19:00",
+                    "end_time": "21:00",
+                    "venue_name": "Bonsor",
+                    "divisions": [{"display_label": "All levels", "skill_score": 50}],
+                },
+            ]
+        }
+    )
+    assert len(parsed.events) == 2
+    assert parsed.events[0].venue_name == "UBC SRC"
+    assert parsed.events[1].venue_name == "Bonsor"
 
 
 def test_extract_poster_requires_api_key(monkeypatch):
@@ -81,7 +121,7 @@ def test_build_contents_skips_empty_caption():
 
 
 def test_schema_drops_invalid_dates_and_negative_price():
-    parsed = PosterExtraction.model_validate(
+    parsed = PosterEvent.model_validate(
         {
             "start_date": "not-a-date",
             "end_date": "2026-08-01",
@@ -116,11 +156,12 @@ def test_endpoint_returns_validated_json(monkeypatch):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["divisions"][0]["display_label"] == "Co-Ed AA"
-    assert body["divisions"][0]["skill_score"] == 82
-    assert body["divisions"][0]["price"] == 240
-    assert body["end_time"] is None
-    assert body["registration_deadline"] == "2026-07-10"
+    event = body["events"][0]
+    assert event["divisions"][0]["display_label"] == "Co-Ed AA"
+    assert event["divisions"][0]["skill_score"] == 82
+    assert event["divisions"][0]["price"] == 240
+    assert event["end_time"] is None
+    assert event["registration_deadline"] == "2026-07-10"
     assert captured["caption"] == "Saturday beach 6s"
     assert captured["images"][0][1] == "image/png"
 
