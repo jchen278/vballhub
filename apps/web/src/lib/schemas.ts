@@ -32,6 +32,29 @@ const safeUrlSchema = z
   .url("Must be a valid URL")
   .refine(isSafeHttpUrl, "URL must use http:// or https://");
 
+const EXPIRING_CDN_MESSAGE =
+  "Do not use expiring social media CDN links (Instagram/Facebook). Upload the image or use a permanent URL.";
+
+function isExpiringSocialCdnUrl(value: string): boolean {
+  let hostname: string;
+  try {
+    hostname = new URL(value).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return (
+    hostname === "cdninstagram.com" ||
+    hostname.endsWith(".cdninstagram.com") ||
+    hostname === "fbcdn.net" ||
+    hostname.endsWith(".fbcdn.net") ||
+    hostname.startsWith("scontent")
+  );
+}
+
+const posterUrlSchema = safeUrlSchema
+  .refine((value) => !isExpiringSocialCdnUrl(value), EXPIRING_CDN_MESSAGE)
+  .nullable();
+
 const isoDateSchema = z
   .string()
   .trim()
@@ -117,7 +140,7 @@ export const eventInputSchema = z
     startTime: z.string().trim().max(20).nullable(),
     endTime: z.string().trim().max(20).nullable(),
     dayOfWeek: z.string().trim().max(60).nullable(),
-    posterUrl: safeUrlSchema.nullable(),
+    posterUrl: posterUrlSchema,
     venueId: z.string().trim().min(1, "Venue is required").max(100),
     divisions: z
       .array(divisionInputSchema)
@@ -151,7 +174,7 @@ export const submissionInputSchema = z
     startDate: isoDateSchema,
     endDate: isoDateSchema.nullable(),
     registrationUrl: safeUrlSchema.nullable(),
-    posterUrl: safeUrlSchema.nullable(),
+    posterUrl: posterUrlSchema,
     venueId: z.string().trim().min(1).max(100).nullable(),
     unverifiedVenueRaw: z.string().trim().max(200).nullable(),
   })

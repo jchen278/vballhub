@@ -23,7 +23,8 @@
    - Store each event division with both the organizer's `display_label` (e.g., `Open`, `AA+`, `A-`, `Upper Intermediate`) and a normalized `skill_score` (`0`–`100` integer derived from the ordered division list on the poster, adjustable in admin review).
    - **Event Types:** `tournament`, `league`, `drop_in` (top-level filter allowing players to isolate or view all). Multi-week leagues store `start_date`, `end_date`, and `day_of_week` (e.g., `"Tuesdays"`) to present cleanly without duplicating event entries.
    - **Surfaces:** `indoor`, `beach`, `grass`
-   - **Formats:** `coed_6s`, `mens`, `womens`, `R4s`, `R2s`
+   - **Team Sizes:** `sixes`, `fours`, `twos`, `other`
+   - **Formats:** `coed`, `mens`, `womens`, `reverse_coed`, `other`
    - **Registration Statuses:** `upcoming`, `open`, `waitlist`, `sold_out` (avoid live spot counts that go stale).
    - **Organizer Filter:** Support filtering events by organizer name/entity.
    - **Post-MVP Player Profiles:** Keep player `skill_level` mutable (organizers frequently re-tier players), and model post-event difficulty feedback as `harder`, `as_expected`, or `easier`.
@@ -40,7 +41,7 @@
 8. **UI, Styling & Mobile-First Conventions:**
    - **Mobile-First UX:** Layouts, filter bars, event cards, and `.ics` export buttons must be optimized for mobile screens (majority traffic arrives via Instagram, WhatsApp, Discord links).
    - **Default Landing View:** Default to **List View** for fast mobile scrolling, with a sticky top bar to switch seamlessly between `List | Calendar | Map`.
-   - **Theme & Color Vibe:** Light-mode-first athletic/editorial aesthetic with high-contrast white and slate cards ensuring poster art and court badges pop (no theme switcher for MVP).
+   - **Theme & Color Vibe:** Light-mode-first athletic/editorial aesthetic with high-contrast white and slate cards ensuring poster art and court badges pop, with an optional dark mode toggle.
    - **Accent Color & Visual Badges:** Color-coded pills for fast visual scanning:
      - *Surface:* `Indoor` (blue), `Beach` (amber/sand), `Grass` (green)
      - *Registration Status:* `Open` (emerald), `Opening Soon` (sky), `Waitlist` (yellow), `Sold Out` (muted gray)

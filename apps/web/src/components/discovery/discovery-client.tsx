@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { CalendarView } from "@/components/discovery/calendar-view";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import type { PublicEvent } from "@/components/discovery/types";
 import { isSafeHttpUrl } from "@/lib/schemas";
 
@@ -203,12 +204,13 @@ export function DiscoveryClient({ events }: { events: PublicEvent[] }) {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => setShowFilters((prev) => !prev)}
           aria-expanded={showFilters}
           aria-controls="discovery-filters"
-          className="flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-sm font-semibold shadow-sm dark:bg-slate-900 sm:hidden"
+          className="h-auto w-full justify-between whitespace-normal rounded-xl bg-white px-4 py-3 text-sm font-semibold shadow-sm dark:bg-slate-900 sm:hidden"
         >
           <span className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4" />
@@ -227,7 +229,7 @@ export function DiscoveryClient({ events }: { events: PublicEvent[] }) {
               }`}
             />
           </span>
-        </button>
+        </Button>
 
         <section
           id="discovery-filters"
