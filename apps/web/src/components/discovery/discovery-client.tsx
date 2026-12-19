@@ -6,10 +6,12 @@ import Link from "next/link";
 import {
   Calendar,
   CalendarPlus,
+  ChevronDown,
   ExternalLink,
   List,
   MapPin,
   Plus,
+  SlidersHorizontal,
 } from "lucide-react";
 import { CalendarView } from "@/components/discovery/calendar-view";
 import type { PublicEvent } from "@/components/discovery/types";
@@ -58,6 +60,16 @@ export function DiscoveryClient({ events }: { events: PublicEvent[] }) {
   const [registrationStatus, setRegistrationStatus] = useState("all");
   const [organizer, setOrganizer] = useState("");
   const [dateFilter, setDateFilter] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+
+  const activeFilterCount =
+    (eventType !== "all" ? 1 : 0) +
+    (surface !== "all" ? 1 : 0) +
+    (format !== "all" ? 1 : 0) +
+    (skillTier !== "all" ? 1 : 0) +
+    (registrationStatus !== "all" ? 1 : 0) +
+    (organizer.trim() ? 1 : 0) +
+    (dateFilter ? 1 : 0);
 
   const filteredEvents = useMemo(() => {
     const orgQuery = organizer.trim().toLowerCase();
@@ -182,7 +194,36 @@ export function DiscoveryClient({ events }: { events: PublicEvent[] }) {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <section className="grid gap-2.5 rounded-2xl border bg-white p-4 shadow-sm sm:grid-cols-4 lg:grid-cols-7">
+        <button
+          type="button"
+          onClick={() => setShowFilters((prev) => !prev)}
+          aria-expanded={showFilters}
+          aria-controls="discovery-filters"
+          className="flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-sm font-semibold shadow-sm sm:hidden"
+        >
+          <span className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+          <span className="flex items-center gap-1 text-xs font-medium text-slate-500">
+            {showFilters ? "Hide" : "Show"}
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${
+                showFilters ? "rotate-180" : ""
+              }`}
+            />
+          </span>
+        </button>
+
+        <section
+          id="discovery-filters"
+          className={`${showFilters ? "grid" : "hidden"} gap-2.5 rounded-2xl border bg-white p-4 shadow-sm sm:grid sm:grid-cols-4 lg:grid-cols-7`}
+        >
           <select
             aria-label="Filter by event type"
             value={eventType}
