@@ -73,8 +73,8 @@ export function PosterDropzone({ onExtracted }: PosterDropzoneProps) {
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+    <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
+      <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
         <ImagePlus className="h-4 w-4" />
         Poster Auto-Fill
       </div>
@@ -83,7 +83,7 @@ export function PosterDropzone({ onExtracted }: PosterDropzoneProps) {
         onChange={(event) => setCaption(event.target.value)}
         placeholder="Optional caption text (for example the Instagram caption)"
         aria-label="Optional poster caption"
-        className="w-full rounded-md border bg-white px-3 py-2 text-sm"
+        className="w-full rounded-md border bg-white px-3 py-2 text-sm dark:bg-slate-950"
       />
       <div
         onDragOver={(event) => {
@@ -97,7 +97,7 @@ export function PosterDropzone({ onExtracted }: PosterDropzoneProps) {
         className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center text-sm transition-colors ${
           isDragging
             ? "border-primary bg-primary/5"
-            : "border-slate-300 bg-white"
+            : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950"
         }`}
       >
         {isExtracting ? (
@@ -117,7 +117,7 @@ export function PosterDropzone({ onExtracted }: PosterDropzoneProps) {
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="rounded-md border bg-white px-3 py-1.5 text-xs font-medium hover:bg-muted"
+              className="rounded-md border bg-white px-3 py-1.5 text-xs font-medium hover:bg-muted dark:bg-slate-900"
             >
               Choose images
             </button>

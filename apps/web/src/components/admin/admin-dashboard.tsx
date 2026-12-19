@@ -60,10 +60,13 @@ interface AdminDashboardProps {
 }
 
 const statusBadgeClasses: Record<EventInput["registrationStatus"], string> = {
-  open: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  upcoming: "bg-sky-100 text-sky-800 border-sky-200",
-  waitlist: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  sold_out: "bg-slate-100 text-slate-600 border-slate-200",
+  open: "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-800",
+  upcoming:
+    "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950 dark:text-sky-200 dark:border-sky-800",
+  waitlist:
+    "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-950 dark:text-yellow-200 dark:border-yellow-800",
+  sold_out:
+    "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
 };
 
 export function AdminDashboard({
@@ -122,14 +125,14 @@ export function AdminDashboard({
       )}
 
       {reviewingSubmission && (
-        <section className="rounded-2xl border border-amber-300 bg-card p-6 shadow-sm">
+        <section className="rounded-2xl border border-amber-300 bg-card p-6 shadow-sm dark:border-amber-800">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold">
                 Review &amp; Approve: {reviewingSubmission.title}
               </h2>
               {reviewingSubmission.unverifiedVenueRaw && (
-                <p className="text-sm text-amber-700">
+                <p className="text-sm text-amber-700 dark:text-amber-300">
                   Submitted venue text: &ldquo;
                   {reviewingSubmission.unverifiedVenueRaw}&rdquo;
                 </p>
@@ -220,7 +223,7 @@ export function AdminDashboard({
       </section>
 
       {editingEvent && (
-        <section className="rounded-2xl border border-sky-300 bg-card p-6 shadow-sm">
+        <section className="rounded-2xl border border-sky-300 bg-card p-6 shadow-sm dark:border-sky-800">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">
               Edit Event: {editingEvent.title}

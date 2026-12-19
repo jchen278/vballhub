@@ -190,8 +190,8 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
       <PosterDropzone onExtracted={handleExtracted} />
 
       {extractedEvents.length > 1 && (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm">
-          <p className="font-medium text-sky-900">
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm dark:border-sky-800 dark:bg-sky-950">
+          <p className="font-medium text-sky-900 dark:text-sky-100">
             Poster contains {extractedEvents.length} events. Pick one to fill
             this form:
           </p>
@@ -207,7 +207,7 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
                   index === extractedIndex
                     ? "border-sky-500 bg-sky-600 text-white"
-                    : "border-sky-200 bg-white text-sky-900 hover:bg-sky-100"
+                    : "border-sky-200 bg-white text-sky-900 hover:bg-sky-100 dark:border-sky-700 dark:bg-slate-900 dark:text-sky-100 dark:hover:bg-slate-800"
                 }`}
               >
                 {index + 1}. {event.title ?? "Untitled"}
@@ -216,14 +216,14 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-sky-800">
+          <p className="mt-2 text-xs text-sky-800 dark:text-sky-300">
             Submit this event, then drop the poster again for the next one.
           </p>
         </div>
       )}
 
       {venueNotice && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           {venueNotice}
         </div>
       )}

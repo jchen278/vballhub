@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth0, AUTH0_ROLES_CLAIM } from "@/lib/auth0";
 import { prisma } from "@/lib/prisma";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 async function AdminContent() {
   const session = await auth0.getSession();
@@ -148,12 +149,15 @@ async function AdminContent() {
             Signed in as {session.user.email ?? session.user.name}
           </p>
         </div>
-        <a
-          href="/auth/logout"
-          className="inline-flex h-10 items-center justify-center rounded-full border px-4 text-sm font-semibold hover:bg-muted"
-        >
-          Sign out
-        </a>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <a
+            href="/auth/logout"
+            className="inline-flex h-10 items-center justify-center rounded-full border px-4 text-sm font-semibold hover:bg-muted"
+          >
+            Sign out
+          </a>
+        </div>
       </div>
 
       <AdminDashboard
