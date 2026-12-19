@@ -60,7 +60,8 @@ function buildEventData(parsed: EventInput) {
     divisions: {
       create: parsed.divisions.map((division) => ({
         displayLabel: division.displayLabel,
-        skillScore: getSkillScoreForLabel(division.displayLabel),
+        skillScore:
+          division.skillScore ?? getSkillScoreForLabel(division.displayLabel),
         teamSize: division.teamSize,
         format: division.format,
         price: division.price,

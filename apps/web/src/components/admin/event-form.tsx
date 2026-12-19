@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PosterDropzone } from "@/components/shared/poster-dropzone";
+import {
+  matchVenueId,
+  type ExtractedPosterEvent,
+} from "@/lib/poster-extraction";
 import {
   DIVISION_LABEL_OPTIONS,
   type DivisionInput,
@@ -75,6 +80,9 @@ export function EventForm({
   const [divisions, setDivisions] = useState<DivisionInput[]>(
     initialData?.divisions?.length ? initialData.divisions : [{ ...emptyDivision }]
   );
+  const [extractedEvents, setExtractedEvents] = useState<ExtractedPosterEvent[]>([]);
+  const [extractedIndex, setExtractedIndex] = useState(0);
+  const [venueNotice, setVenueNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -83,8 +91,65 @@ export function EventForm({
     patch: Partial<DivisionInput>
   ) {
     setDivisions((prev) =>
-      prev.map((item, idx) => (idx === index ? { ...item, ...patch } : item))
+      prev.map((item, idx) => {
+        if (idx !== index) {
+          return item;
+        }
+        const next = { ...item, ...patch };
+        if (patch.displayLabel !== undefined) {
+          next.skillScore = undefined;
+        }
+        return next;
+      })
     );
+  }
+
+  function applyExtractedEvent(event: ExtractedPosterEvent) {
+    setTitle(event.title ?? "");
+    setOrganizerName(event.organizer_name ?? "");
+    setDescription(event.description ?? "");
+    if (event.event_type) {
+      setEventType(event.event_type);
+    }
+    if (event.surface) {
+      setSurface(event.surface);
+    }
+    setStartDate(event.start_date ?? "");
+    setEndDate(event.end_date ?? event.start_date ?? "");
+    setStartTime(event.start_time ?? "");
+    setEndTime(event.end_time ?? "");
+    setDayOfWeek(event.day_of_week ?? "");
+    setRegistrationUrl(event.registration_url ?? "");
+    setRegistrationOpensAt(event.registration_opens_at ?? "");
+    setRegistrationDeadline(event.registration_deadline ?? "");
+    const matchedVenueId = matchVenueId(event.venue_name, venues);
+    if (matchedVenueId) {
+      setVenueId(matchedVenueId);
+      setVenueNotice(null);
+    } else if (event.venue_name) {
+      setVenueNotice(
+        `No listed venue matched "${event.venue_name}". Pick the venue below.`
+      );
+    } else {
+      setVenueNotice(null);
+    }
+    const mappedDivisions: DivisionInput[] = event.divisions.map((division) => ({
+      displayLabel: division.display_label,
+      teamSize: division.team_size ?? "other",
+      format: division.format ?? "other",
+      price: division.price,
+      priceUnit: division.price_unit,
+      skillScore: Math.round(division.skill_score),
+    }));
+    if (mappedDivisions.length > 0) {
+      setDivisions(mappedDivisions);
+    }
+  }
+
+  function handleExtracted(events: ExtractedPosterEvent[]) {
+    setExtractedEvents(events);
+    setExtractedIndex(0);
+    applyExtractedEvent(events[0]);
   }
 
   function getDivisionParts(label: string) {
@@ -135,7 +200,10 @@ export function EventForm({
         registrationOpensAt: registrationOpensAt || null,
         registrationDeadline: registrationDeadline || null,
         posterUrl: posterUrl.trim() || null,
-        divisions,
+        divisions: divisions.map((division) => ({
+          ...division,
+          skillScore: division.skillScore ?? null,
+        })),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save event");
@@ -149,6 +217,47 @@ export function EventForm({
       {error && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
+        </div>
+      )}
+
+      <PosterDropzone onExtracted={handleExtracted} />
+
+      {extractedEvents.length > 1 && (
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm">
+          <p className="font-medium text-sky-900">
+            Poster contains {extractedEvents.length} events. Pick one to fill
+            this form:
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {extractedEvents.map((event, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => {
+                  setExtractedIndex(index);
+                  applyExtractedEvent(event);
+                }}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
+                  index === extractedIndex
+                    ? "border-sky-500 bg-sky-600 text-white"
+                    : "border-sky-200 bg-white text-sky-900 hover:bg-sky-100"
+                }`}
+              >
+                {index + 1}. {event.title ?? "Untitled"}
+                {event.start_date ? ` · ${event.start_date}` : ""}
+                {event.venue_name ? ` · ${event.venue_name}` : ""}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-sky-800">
+            Save this event, then drop the poster again to create the next one.
+          </p>
+        </div>
+      )}
+
+      {venueNotice && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {venueNotice}
         </div>
       )}
 

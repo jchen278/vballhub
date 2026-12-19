@@ -98,6 +98,7 @@ export const divisionInputSchema = z.object({
   format: formatSchema,
   price: z.coerce.number().nonnegative().max(100000).nullable(),
   priceUnit: priceUnitSchema.nullable(),
+  skillScore: z.number().int().min(0).max(100).nullable().optional(),
 });
 
 export const eventInputSchema = z

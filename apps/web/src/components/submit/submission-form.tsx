@@ -5,7 +5,12 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { submitEventAction } from "@/app/submit/actions";
 import { Button } from "@/components/ui/button";
+import { PosterDropzone } from "@/components/shared/poster-dropzone";
 import type { VenueOption } from "@/components/admin/event-form";
+import {
+  matchVenueId,
+  type ExtractedPosterEvent,
+} from "@/lib/poster-extraction";
 import type { SubmissionInput } from "@/lib/schemas";
 
 interface SubmissionFormProps {
@@ -26,6 +31,9 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
   const [venueSearch, setVenueSearch] = useState("");
   const [venueSelection, setVenueSelection] = useState(venues[0]?.id ?? "other");
   const [unverifiedVenueRaw, setUnverifiedVenueRaw] = useState("");
+  const [extractedEvents, setExtractedEvents] = useState<ExtractedPosterEvent[]>([]);
+  const [extractedIndex, setExtractedIndex] = useState(0);
+  const [venueNotice, setVenueNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -58,6 +66,43 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
     ) {
       setVenueSelection(matches[0]?.id ?? "");
     }
+  }
+
+  function applyExtractedEvent(event: ExtractedPosterEvent) {
+    setTitle(event.title ?? "");
+    setOrganizerName(event.organizer_name ?? "");
+    if (event.event_type) {
+      setEventType(event.event_type);
+    }
+    if (event.surface) {
+      setSurface(event.surface);
+    }
+    setStartDate(event.start_date ?? "");
+    setEndDate(event.end_date ?? "");
+    setRegistrationUrl(event.registration_url ?? "");
+    const matchedVenueId = matchVenueId(event.venue_name, venues);
+    if (matchedVenueId) {
+      const matchedVenue = venues.find((venue) => venue.id === matchedVenueId);
+      setVenueSelection(matchedVenueId);
+      setVenueSearch(matchedVenue?.name ?? "");
+      setUnverifiedVenueRaw("");
+      setVenueNotice(null);
+    } else if (event.venue_name) {
+      setVenueSelection("other");
+      setVenueSearch("");
+      setUnverifiedVenueRaw(event.venue_name);
+      setVenueNotice(
+        `No listed venue matched "${event.venue_name}". It is set to Other.`
+      );
+    } else {
+      setVenueNotice(null);
+    }
+  }
+
+  function handleExtracted(events: ExtractedPosterEvent[]) {
+    setExtractedEvents(events);
+    setExtractedIndex(0);
+    applyExtractedEvent(events[0]);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -139,6 +184,47 @@ export function SubmissionForm({ venues }: SubmissionFormProps) {
       {error && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
+        </div>
+      )}
+
+      <PosterDropzone onExtracted={handleExtracted} />
+
+      {extractedEvents.length > 1 && (
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm">
+          <p className="font-medium text-sky-900">
+            Poster contains {extractedEvents.length} events. Pick one to fill
+            this form:
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {extractedEvents.map((event, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => {
+                  setExtractedIndex(index);
+                  applyExtractedEvent(event);
+                }}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
+                  index === extractedIndex
+                    ? "border-sky-500 bg-sky-600 text-white"
+                    : "border-sky-200 bg-white text-sky-900 hover:bg-sky-100"
+                }`}
+              >
+                {index + 1}. {event.title ?? "Untitled"}
+                {event.start_date ? ` · ${event.start_date}` : ""}
+                {event.venue_name ? ` · ${event.venue_name}` : ""}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-sky-800">
+            Submit this event, then drop the poster again for the next one.
+          </p>
+        </div>
+      )}
+
+      {venueNotice && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {venueNotice}
         </div>
       )}
 
