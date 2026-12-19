@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vballhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vballhub}
+      POSTGRES_DB: vballhub
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - vballhub_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vballhub -d vballhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ingest:
+    build:
+      context: ./services/ingest
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  vballhub_db:
