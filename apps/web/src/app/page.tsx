@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DiscoveryClient } from "@/components/discovery/discovery-client";
 
 async function DiscoveryContent() {
+  await connection();
   const vancouverTodayStr = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Vancouver",
     year: "numeric",
