@@ -1,3 +1,5 @@
+import os
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,11 +15,21 @@ MAX_IMAGES = 5
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_CAPTION_LENGTH = 2000
 
+DEFAULT_ALLOWED_ORIGINS = "http://localhost:3000"
+
+
+def get_allowed_origins() -> list[str]:
+    raw = os.getenv("ALLOWED_ORIGINS", DEFAULT_ALLOWED_ORIGINS)
+    origins = [origin.strip().rstrip("/") for origin in raw.split(",")]
+    filtered = [origin for origin in origins if origin]
+    return filtered or [DEFAULT_ALLOWED_ORIGINS]
+
+
 app = FastAPI(title="vballHub Ingest Service")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=get_allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
